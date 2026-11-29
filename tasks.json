@@ -1,6 +1,28 @@
 {
   "title": "비즈렌탈랩 오늘 할 일",
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
+  "goals": {
+    "updated": "2026-11-30",
+    "monthly": {
+      "label": "2026년 12월 목표",
+      "items": [
+        { "id": "m-review", "label": "심사 접수", "now": 0, "target": 3, "unit": "건" },
+        { "id": "m-blog", "label": "블로그 발행", "now": 2, "target": 12, "unit": "편" },
+        { "id": "m-partner-sheet", "label": "파트너 조건표 1장 완성", "now": 0, "target": 1, "unit": "건" },
+        { "id": "m-insure-claim", "label": "보험 청구 마무리", "now": 0, "target": 3, "unit": "건" }
+      ]
+    },
+    "quarterly": {
+      "label": "분기 목표 · 2026.12 ~ 2027.02",
+      "items": [
+        { "id": "q-review", "label": "심사 접수", "now": 0, "target": 12, "unit": "건" },
+        { "id": "q-contract", "label": "최종 계약", "now": 0, "target": 3, "unit": "건" },
+        { "id": "q-partner", "label": "활성 파트너", "now": 1, "target": 3, "unit": "명" },
+        { "id": "q-blog", "label": "블로그 누적 발행", "now": 2, "target": 36, "unit": "편" },
+        { "id": "q-inquiry", "label": "신규 문의", "now": 0, "target": 40, "unit": "건" }
+      ]
+    }
+  },
   "projects": [
     {
       "id": "proj-site",
@@ -1913,6 +1935,16 @@
     {
       "date": "2026-11-30",
       "label": "월요일 11/30",
+      "timetable": [
+        { "time": "07:30", "tag": "건강", "title": "기상 · 아침 컨디션 체크" },
+        { "time": "09:30~10:30", "tag": "렌탈", "title": "파트너 현장 확정 & 견적서 날짜 약속 (26실·14실 중 1곳)" },
+        { "time": "10:30~11:30", "tag": "렌탈", "title": "블로그 2편 이미지 없이 바로 발행 (25만 원 바우처 · 1월 정책자금 서류)" },
+        { "time": "12:30~13:30", "tag": "건강", "title": "점심 · 식후 20분 걷기" },
+        { "time": "14:00~15:30", "tag": "보험", "title": "청구 3건 병원 서류 확인 & 고객 연락" },
+        { "time": "16:00~17:00", "tag": "건강", "title": "요가 · 가벼운 스트레칭/걷기" },
+        { "time": "19:00", "tag": "건강", "title": "저녁(가볍게) · 저녁 컨디션 체크" },
+        { "time": "22:00", "tag": "휴식", "title": "일 마감 → 23:00 취침" }
+      ],
       "tasks": [
         {
           "id": "mon30-sontak-meeting",
