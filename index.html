@@ -384,9 +384,44 @@
     background: #22304a; border: 1px solid #33486a; color: #cfe0ff;
     font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer;
   }
+  /* 💪 오늘 컨디션 루틴 (하루마다 새로 · 폰에만 저장) */
+  .routine {
+    margin: 0 0 13px; padding: 11px 11px 10px;
+    background: #131d2f; border: 1px solid #24344d; border-radius: 15px;
+  }
+  .routine[hidden] { display: none; }
+  .routine-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+  .routine-title { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.2px; color: #dbe4f2; }
+  .routine-cnt { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #8fa0bb; font-variant-numeric: tabular-nums; }
+  .routine-cnt.all { color: #6ee7b7; }
+  .routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .rchip {
+    display: flex; align-items: flex-start; gap: 7px; width: 100%; min-width: 0; text-align: left;
+    font-family: inherit; padding: 8px 9px; border-radius: 11px; cursor: pointer;
+    background: #182338; border: 1px solid #24344d; color: #cfdaea;
+    font-size: 12px; line-height: 1.4; letter-spacing: -.2px;
+    transition: background .18s, border-color .18s, color .18s;
+  }
+  .rchip:active { background: #1e2b43; }
+  .rchip .rc-box {
+    flex: 0 0 16px; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%;
+    background: #2b3b55; border: 1px solid #3f5474; position: relative;
+    transition: background .18s, border-color .18s;
+  }
+  .rchip .rc-txt { flex: 1; min-width: 0; }
+  .rchip .rc-time { display: block; margin-bottom: 1px; font-size: 10px; font-weight: 800; color: #8fa0bb; font-variant-numeric: tabular-nums; }
+  .rchip.done { background: rgba(52, 211, 153, .1); border-color: rgba(52, 211, 153, .42); color: #b6d8cd; }
+  .rchip.done .rc-box { background: linear-gradient(180deg, #6ee7b7, #34d399); border-color: #34d399; }
+  .rchip.done .rc-box::after {
+    content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px;
+    border: solid #0b1220; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .rchip.done .rc-time { color: #6ee7b7; }
+
   @media (max-width: 360px) {
     .tab { font-size: 12px; letter-spacing: -.4px; }
     .card-title { font-size: 20px; }
+    .rchip { font-size: 11.5px; padding: 8px; gap: 6px; }
   }
 </style>
 </head>
@@ -415,6 +450,14 @@
       <div class="counter" id="counter">0 / 0</div>
     </div>
     <p class="summary" id="summaryLine">&nbsp;</p>
+
+    <section class="routine" id="routine" aria-labelledby="routineTitle">
+      <div class="routine-head">
+        <span class="routine-title" id="routineTitle">💪 오늘 컨디션 루틴</span>
+        <span class="routine-cnt" id="routineCount">0/4</span>
+      </div>
+      <div class="routine-grid" id="routineGrid"></div>
+    </section>
 
     <main id="cardHost">
       <article class="card"><p class="card-why" style="margin:0">오늘 할 일을 불러오는 중…</p></article>
@@ -567,6 +610,67 @@
     return null;
   }
 
+  /* ---------- 💪 오늘 컨디션 루틴 (하루마다 새로 시작 · 폰에만 저장) ---------- */
+
+  var HEALTH_PREFIX = 'brl-health-';
+  var HEALTH_ITEMS = [
+    { id: 'check', time: '07:30', label: '아침 컨디션 체크' },
+    { id: 'walk', time: '12:30', label: '식후 20분 걷기' },
+    { id: 'yoga', time: '16:00', label: '요가 · 가벼운 스트레칭' },
+    { id: 'sleep', time: '22:00', label: '일 마감 · 23:00 취침' }
+  ];
+  function healthKey(d) { return HEALTH_PREFIX + d; }
+  function loadHealth() {
+    try { return JSON.parse(localStorage.getItem(healthKey(todaySeoul()))) || {}; } catch (e) { return {}; }
+  }
+  function saveHealth(obj) {
+    try { localStorage.setItem(healthKey(todaySeoul()), JSON.stringify(obj)); } catch (e) {}
+    pruneHealth();
+  }
+  function seoulDaysAgo(n) {
+    var t = Date.now() - n * 86400000;
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+    } catch (e) {
+      return new Date(t + 9 * 3600000).toISOString().slice(0, 10);
+    }
+  }
+  /* 지난 날짜의 루틴 기록은 14일치만 남기고 정리 */
+  function pruneHealth() {
+    try {
+      var cutoff = healthKey(seoulDaysAgo(14));
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(HEALTH_PREFIX) === 0 && k < cutoff) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+  }
+  function renderRoutine() {
+    var wrap = $('routine');
+    if (!wrap) return;
+    var d = day();
+    if (!d || d.date !== todaySeoul()) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    var st = loadHealth(), done = 0, html = '';
+    for (var i = 0; i < HEALTH_ITEMS.length; i++) {
+      var it = HEALTH_ITEMS[i], on = !!st[it.id];
+      if (on) done++;
+      html += '<button type="button" class="rchip' + (on ? ' done' : '') + '" data-health="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+              '<span class="rc-box" aria-hidden="true"></span>' +
+              '<span class="rc-txt"><span class="rc-time">' + esc(it.time) + '</span>' + esc(it.label) + '</span></button>';
+    }
+    $('routineGrid').innerHTML = html;
+    var cnt = $('routineCount');
+    cnt.textContent = done + '/' + HEALTH_ITEMS.length;
+    if (done === HEALTH_ITEMS.length) cnt.classList.add('all'); else cnt.classList.remove('all');
+  }
+  function toggleHealth(id) {
+    var st = loadHealth();
+    st[id] = !st[id];
+    saveHealth(st);
+    renderRoutine();
+  }
+
   /* ---------- rendering : today ---------- */
 
   function cardHTML(task) {
@@ -683,6 +787,8 @@
     $('summaryLine').textContent = cur
       ? cur.title + ' (' + (cur.duration || cur.time) + ')'
       : '오늘 할 일을 다 끝냈어요. 수고했어요!';
+
+    renderRoutine();
 
     if (!skipCard) renderCard();
 
@@ -1107,6 +1213,12 @@
     var btn = e.target.closest ? e.target.closest('[data-jump]') : null;
     if (!btn) return;
     openTask(btn.getAttribute('data-date'), btn.getAttribute('data-id'));
+  });
+
+  $('routine').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-health]') : null;
+    if (!btn) return;
+    toggleHealth(btn.getAttribute('data-health'));
   });
 
   $('allList').addEventListener('click', function (e) {
