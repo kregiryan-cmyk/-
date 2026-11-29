@@ -446,11 +446,24 @@
   .tt-main:active { background: #1e2c47; }
   .tt-main.static { cursor: default; }
   .tt-act {
-    flex: 0 0 auto; font-size: 9.5px; font-weight: 800; line-height: 1.7;
+    flex: 0 0 auto; display: flex; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 800; line-height: 1.6;
     color: #7f94b4; white-space: nowrap; letter-spacing: -.3px;
   }
-  .tt-chev { flex: 0 0 12px; text-align: center; font-size: 11px; line-height: 1.6; color: #8fa0bb; }
-  .tt-row.is-open .tt-chev { color: #9fc0ef; }
+  .tt-act::after {
+    content: ''; width: 6px; height: 6px;
+    border-right: 1.6px solid #7f94b4; border-top: 1.6px solid #7f94b4;
+    transform: rotate(45deg);
+  }
+  .tt-chev { flex: 0 0 14px; width: 14px; height: 14px; position: relative; margin-top: 2px; }
+  .tt-chev::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+    border-right: 1.8px solid #93a6c4; border-bottom: 1.8px solid #93a6c4;
+    transform: translate(-50%, -65%) rotate(45deg);
+  }
+  .tt-row.is-open .tt-chev::before {
+    border-color: #9fc0ef; transform: translate(-50%, -35%) rotate(-135deg);
+  }
   .tt-row.is-open .tt-text { color: #f2f6ff; }
   .tt-panel { padding: 8px 9px 10px; border-top: 1px solid #22314a; }
   .tt-detail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
@@ -854,8 +867,8 @@
       html += '<span class="tt-time">' + esc(r.time || '') + '</span>';
       html += '<span class="tt-tag ' + cls + '">' + esc(r.tag || '') + '</span>';
       html += '<span class="tt-text">' + name + '</span>';
-      if (acc) html += '<span class="tt-chev" aria-hidden="true">' + (open ? '\u25B4' : '\u25BE') + '</span>';
-      else if (jump) html += '<span class="tt-act" aria-hidden="true">세부 보기 \u203A</span>';
+      if (acc) html += '<span class="tt-chev" aria-hidden="true"></span>';
+      else if (jump) html += '<span class="tt-act" aria-hidden="true">세부 보기</span>';
       html += (acc || jump) ? '</button>' : '</div>';
       if (open) {
         html += '<div class="tt-panel">';
